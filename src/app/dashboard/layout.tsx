@@ -80,12 +80,6 @@ export default function DashboardLayout({
               </NavLink>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <NavLink href="/dashboard/clients" tooltip="Clients">
-                <Users />
-                Clients
-              </NavLink>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
               <NavLink href="/dashboard/workflows" tooltip="AI Workflows">
                 <Sparkles />
                 AI Workflows
