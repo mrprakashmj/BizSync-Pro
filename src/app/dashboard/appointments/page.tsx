@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { PlusCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,41 +20,25 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  useCollection,
-  useFirestore,
-  useUser,
-  useMemoFirebase,
-} from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { Dialog, DialogTrigger } from '@/components/ui/dialog';
+import { CreateAppointmentDialog } from '@/components/dashboard/create-appointment-dialog';
 import type { Appointment, Client } from '@/lib/mock-data';
+import { mockAppointments, mockClients } from '@/lib/mock-data';
 
 export default function AppointmentsPage() {
-  const { user } = useUser();
-  const firestore = useFirestore();
+  const [appointments, setAppointments] = useState<Appointment[]>(mockAppointments);
+  const [clients] = useState<Client[]>(mockClients);
 
-  const appointmentsQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return collection(firestore, 'tenants', 'tenant-1', 'appointments');
-  }, [firestore, user]);
-
-  const clientsQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return collection(firestore, 'tenants', 'tenant-1', 'clients');
-  }, [firestore, user]);
-
-  const { data: appointments, isLoading: isLoadingAppointments } =
-    useCollection<Appointment>(appointmentsQuery);
-  const { data: clients, isLoading: isLoadingClients } =
-    useCollection<Client>(clientsQuery);
+  const handleAppointmentCreate = (newAppointment: Appointment) => {
+    setAppointments((prev) => [...prev, newAppointment]);
+  };
 
   const appointmentsWithClientNames = useMemo(() => {
-    if (!appointments || !clients) return [];
     const clientMap = new Map(clients.map((c) => [c.id, `${c.firstName} ${c.lastName}`]));
     return appointments.map((apt) => ({
       ...apt,
       clientName: clientMap.get(apt.clientId) || 'Unknown Client',
-    }));
+    })).sort((a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime());
   }, [appointments, clients]);
 
   return (
@@ -68,10 +52,18 @@ export default function AppointmentsPage() {
                 Manage your schedule and view upcoming appointments.
               </CardDescription>
             </div>
-            <Button size="sm" className="gap-1">
-              <PlusCircle className="h-4 w-4" />
-              New Appointment
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button size="sm" className="gap-1">
+                  <PlusCircle className="h-4 w-4" />
+                  New Appointment
+                </Button>
+              </DialogTrigger>
+              <CreateAppointmentDialog
+                clients={clients}
+                onAppointmentCreate={handleAppointmentCreate}
+              />
+            </Dialog>
           </CardHeader>
           <CardContent>
             <Table>
@@ -84,10 +76,10 @@ export default function AppointmentsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {isLoadingAppointments || isLoadingClients ? (
+                {appointmentsWithClientNames.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center">
-                      Loading...
+                      No appointments found.
                     </TableCell>
                   </TableRow>
                 ) : (
