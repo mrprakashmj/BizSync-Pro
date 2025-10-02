@@ -1,6 +1,7 @@
 'use client';
 
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,24 +27,25 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  useCollection,
-  useFirestore,
-  useUser,
-  useMemoFirebase,
-} from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { Dialog, DialogTrigger } from '@/components/ui/dialog';
+import { CreateClientDialog } from '@/components/dashboard/create-client-dialog';
 import type { Client } from '@/lib/mock-data';
+import { mockClients } from '@/lib/mock-data';
+
 
 export default function ClientsPage() {
-  const { user } = useUser();
-  const firestore = useFirestore();
-  const clientsQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return collection(firestore, 'tenants', 'tenant-1', 'clients');
-  }, [firestore, user]);
+  const [clients, setClients] = useState<Client[]>(mockClients);
 
-  const { data: clients, isLoading } = useCollection<Client>(clientsQuery);
+  const handleClientCreate = (newClient: Omit<Client, 'id' | 'tenantId' | 'logoUrl'>) => {
+    const clientToAdd: Client = {
+      ...newClient,
+      id: `client-${Math.random().toString(36).substr(2, 9)}`,
+      tenantId: 'tenant-1', // Mock tenantId
+      logoUrl: `https://picsum.photos/seed/${Math.random()}/40/40`,
+    };
+    setClients((prev) => [...prev, clientToAdd]);
+  };
+
 
   return (
     <Card>
@@ -57,10 +59,15 @@ export default function ClientsPage() {
           </div>
           <div className="flex items-center gap-4">
             <Input placeholder="Search clients..." className="w-64" />
-            <Button className="gap-1">
-              <PlusCircle className="h-4 w-4" />
-              Add Client
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="gap-1">
+                  <PlusCircle className="h-4 w-4" />
+                  Add Client
+                </Button>
+              </DialogTrigger>
+              <CreateClientDialog onClientCreate={handleClientCreate} />
+            </Dialog>
           </div>
         </div>
       </CardHeader>
@@ -78,14 +85,14 @@ export default function ClientsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading ? (
+            {clients.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center">
-                  Loading...
+                  No clients found.
                 </TableCell>
               </TableRow>
             ) : (
-              clients?.map((client) => (
+              clients.map((client) => (
                 <TableRow key={client.id}>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
