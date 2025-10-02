@@ -10,7 +10,7 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <StatCard
           title="Total Revenue"
-          value="$45,231.89"
+          value="₹3,750,231.89"
           icon={DollarSign}
           description="+20.1% from last month"
         />

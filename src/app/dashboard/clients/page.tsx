@@ -112,7 +112,7 @@ export default function ClientsPage() {
                   </TableCell>
                   <TableCell>{client.phone}</TableCell>
                   <TableCell>
-                    $0.00
+                    ₹0.00
                   </TableCell>
                   <TableCell>N/A</TableCell>
                   <TableCell>
