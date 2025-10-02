@@ -50,7 +50,7 @@ export default function AppointmentsPage() {
 
   const appointmentsWithClientNames = useMemo(() => {
     if (!appointments || !clients) return [];
-    const clientMap = new Map(clients.map((c) => [c.id, c.name]));
+    const clientMap = new Map(clients.map((c) => [c.id, `${c.firstName} ${c.lastName}`]));
     return appointments.map((apt) => ({
       ...apt,
       clientName: clientMap.get(apt.clientId) || 'Unknown Client',

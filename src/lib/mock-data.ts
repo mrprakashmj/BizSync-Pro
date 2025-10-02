@@ -1,3 +1,4 @@
+
 export type Appointment = {
   id: string;
   tenantId: string;
@@ -24,40 +25,40 @@ export const mockClients: Client[] = [
   {
     id: 'client-1',
     tenantId: 'tenant-1',
-    firstName: 'Alex',
-    lastName: 'Johnson',
-    email: 'alex.j@example.com',
-    phone: '555-0101',
+    firstName: 'Ananth',
+    lastName: 'Kumar',
+    email: 'ananth.k@example.com',
+    phone: '9840012345',
     notes: 'Prefers morning appointments.',
     logoUrl: 'https://picsum.photos/seed/avatar1/40/40',
   },
   {
     id: 'client-2',
     tenantId: 'tenant-1',
-    firstName: 'Maria',
-    lastName: 'Garcia',
-    email: 'maria.g@example.com',
-    phone: '555-0102',
+    firstName: 'Priya',
+    lastName: 'Murugan',
+    email: 'priya.m@example.com',
+    phone: '9840012346',
     notes: 'Allergic to lavender.',
     logoUrl: 'https://picsum.photos/seed/avatar2/40/40',
   },
   {
     id: 'client-3',
     tenantId: 'tenant-1',
-    firstName: 'David',
-    lastName: 'Smith',
-    email: 'david.s@example.com',
-    phone: '555-0103',
+    firstName: 'Karthik',
+    lastName: 'Raja',
+    email: 'karthik.r@example.com',
+    phone: '9840012347',
     notes: '',
     logoUrl: 'https://picsum.photos/seed/avatar3/40/40',
   },
   {
     id: 'client-4',
     tenantId: 'tenant-1',
-    firstName: 'Sarah',
-    lastName: 'Wilson',
-    email: 'sarah.w@example.com',
-    phone: '555-0104',
+    firstName: 'Deepa',
+    lastName: 'Venkat',
+    email: 'deepa.v@example.com',
+    phone: '9840012348',
     notes: 'VIP client. Always offer a drink.',
     logoUrl: 'https://picsum.photos/seed/avatar4/40/40',
   },
@@ -108,13 +109,13 @@ export const mockAppointments: Appointment[] = [
 
 
 export const mockRevenueData = [
-  { month: "Jan", revenue: 4000 },
-  { month: "Feb", revenue: 3000 },
-  { month: "Mar", revenue: 5000 },
-  { month: "Apr", revenue: 4500 },
-  { month: "May", revenue: 6000 },
-  { month: "Jun", revenue: 5500 },
-  { month: "Jul", revenue: 7000 },
+  { month: "Jan", revenue: 40000 },
+  { month: "Feb", revenue: 30000 },
+  { month: "Mar", revenue: 50000 },
+  { month: "Apr", revenue: 45000 },
+  { month: "May", revenue: 60000 },
+  { month: "Jun", revenue: 55000 },
+  { month: "Jul", revenue: 70000 },
 ];
 
 import { setDoc, doc, getFirestore } from 'firebase/firestore';
@@ -139,7 +140,7 @@ async function seedDatabase() {
 // Check if data is already seeded
 let isSeeded = false;
 if (typeof window !== 'undefined') {
-    const seededFlag = window.sessionStorage.getItem('dbSeeded');
+    const seededFlag = window.sessionStorage.getItem('dbSeededTN');
     if (seededFlag) {
         isSeeded = true;
     }
@@ -148,7 +149,7 @@ if (typeof window !== 'undefined') {
 
 if (!isSeeded && typeof window !== 'undefined') {
   seedDatabase().then(() => {
-    console.log('Database seeded!');
-    window.sessionStorage.setItem('dbSeeded', 'true');
+    console.log('Database seeded with Tamil Nadu data!');
+    window.sessionStorage.setItem('dbSeededTN', 'true');
   }).catch(console.error);
 }

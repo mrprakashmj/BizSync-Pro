@@ -37,7 +37,10 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import type { WorkflowOutput } from '@/ai/flows/automated-workflow-generation';
-import { mockClients } from '@/lib/mock-data';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import type { Client } from '@/lib/mock-data';
+import { collection } from 'firebase/firestore';
+
 
 const formSchema = z.object({
   clientName: z.string().min(1, 'Please select a client.'),
@@ -49,6 +52,15 @@ export function WorkflowGenerator() {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<WorkflowOutput | null>(null);
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const clientsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'tenants', 'tenant-1', 'clients');
+  }, [firestore, user]);
+
+  const { data: clients } = useCollection<Client>(clientsQuery);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -109,9 +121,9 @@ export function WorkflowGenerator() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {mockClients.map((client) => (
-                          <SelectItem key={client.id} value={client.name}>
-                            {client.name}
+                        {clients?.map((client) => (
+                          <SelectItem key={client.id} value={`${client.firstName} ${client.lastName}`}>
+                            {client.firstName} {client.lastName}
                           </SelectItem>
                         ))}
                       </SelectContent>
