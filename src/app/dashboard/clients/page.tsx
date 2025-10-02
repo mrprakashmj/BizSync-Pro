@@ -1,6 +1,7 @@
+'use client';
+
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -25,26 +26,42 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { mockClients } from '@/lib/mock-data';
+import {
+  useCollection,
+  useFirestore,
+  useUser,
+  useMemoFirebase,
+} from '@/firebase';
+import { collection } from 'firebase/firestore';
+import type { Client } from '@/lib/mock-data';
 
 export default function ClientsPage() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const clientsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'tenants', 'tenant-1', 'clients');
+  }, [firestore, user]);
+
+  const { data: clients, isLoading } = useCollection<Client>(clientsQuery);
+
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-            <div>
-                <CardTitle>Clients</CardTitle>
-                <CardDescription>
-                Manage your clients and view their booking history.
-                </CardDescription>
-            </div>
-            <div className="flex items-center gap-4">
-                <Input placeholder="Search clients..." className="w-64" />
-                <Button className="gap-1">
-                    <PlusCircle className="h-4 w-4" />
-                    Add Client
-                </Button>
-            </div>
+          <div>
+            <CardTitle>Clients</CardTitle>
+            <CardDescription>
+              Manage your clients and view their booking history.
+            </CardDescription>
+          </div>
+          <div className="flex items-center gap-4">
+            <Input placeholder="Search clients..." className="w-64" />
+            <Button className="gap-1">
+              <PlusCircle className="h-4 w-4" />
+              Add Client
+            </Button>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -61,48 +78,66 @@ export default function ClientsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockClients.map((client) => (
-              <TableRow key={client.id}>
-                <TableCell className="font-medium">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-9 w-9">
-                      <AvatarImage src={client.avatarUrl} alt={client.name} data-ai-hint="person portrait"/>
-                      <AvatarFallback>{client.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <div>{client.name}</div>
-                      <div className="text-sm text-muted-foreground">
-                        {client.email}
-                      </div>
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell>{client.phone}</TableCell>
-                <TableCell>
-                  {client.totalSpent.toLocaleString('en-US', {
-                    style: 'currency',
-                    currency: 'USD',
-                  })}
-                </TableCell>
-                <TableCell>{client.lastAppointment}</TableCell>
-                <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button aria-haspopup="true" size="icon" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                        <span className="sr-only">Toggle menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>View Details</DropdownMenuItem>
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem>Delete</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center">
+                  Loading...
                 </TableCell>
               </TableRow>
-            ))}
+            ) : (
+              clients?.map((client) => (
+                <TableRow key={client.id}>
+                  <TableCell className="font-medium">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-9 w-9">
+                        <AvatarImage
+                          src={client.logoUrl}
+                          alt={`${client.firstName} ${client.lastName}`}
+                          data-ai-hint="person portrait"
+                        />
+                        <AvatarFallback>
+                          {client.firstName.charAt(0)}
+                          {client.lastName.charAt(0)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <div>
+                          {client.firstName} {client.lastName}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {client.email}
+                        </div>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>{client.phone}</TableCell>
+                  <TableCell>
+                    $0.00
+                  </TableCell>
+                  <TableCell>N/A</TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          aria-haspopup="true"
+                          size="icon"
+                          variant="ghost"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Toggle menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem>View Details</DropdownMenuItem>
+                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                        <DropdownMenuItem>Delete</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </CardContent>

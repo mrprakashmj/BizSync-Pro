@@ -1,3 +1,6 @@
+'use client';
+
+import { useMemo } from 'react';
 import { PlusCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,9 +20,43 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { mockAppointments } from '@/lib/mock-data';
+import {
+  useCollection,
+  useFirestore,
+  useUser,
+  useMemoFirebase,
+} from '@/firebase';
+import { collection } from 'firebase/firestore';
+import type { Appointment, Client } from '@/lib/mock-data';
 
 export default function AppointmentsPage() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const appointmentsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'tenants', 'tenant-1', 'appointments');
+  }, [firestore, user]);
+
+  const clientsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return collection(firestore, 'tenants', 'tenant-1', 'clients');
+  }, [firestore, user]);
+
+  const { data: appointments, isLoading: isLoadingAppointments } =
+    useCollection<Appointment>(appointmentsQuery);
+  const { data: clients, isLoading: isLoadingClients } =
+    useCollection<Client>(clientsQuery);
+
+  const appointmentsWithClientNames = useMemo(() => {
+    if (!appointments || !clients) return [];
+    const clientMap = new Map(clients.map((c) => [c.id, c.name]));
+    return appointments.map((apt) => ({
+      ...apt,
+      clientName: clientMap.get(apt.clientId) || 'Unknown Client',
+    }));
+  }, [appointments, clients]);
+
   return (
     <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
       <div className="md:col-span-2">
@@ -47,33 +84,46 @@ export default function AppointmentsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {mockAppointments.map((appointment) => (
-                  <TableRow key={appointment.id}>
-                    <TableCell className="font-medium">
-                      {appointment.clientName}
-                    </TableCell>
-                    <TableCell>{appointment.service}</TableCell>
-                    <TableCell>{appointment.time}</TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          appointment.status === 'confirmed'
-                            ? 'default'
-                            : 'secondary'
-                        }
-                        className={
-                          appointment.status === 'confirmed'
-                            ? 'bg-green-500/20 text-green-700 hover:bg-green-500/30'
-                            : appointment.status === 'pending'
-                            ? 'bg-yellow-500/20 text-yellow-700 hover:bg-yellow-500/30'
-                            : ''
-                        }
-                      >
-                        {appointment.status}
-                      </Badge>
+                {isLoadingAppointments || isLoadingClients ? (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center">
+                      Loading...
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  appointmentsWithClientNames.map((appointment) => (
+                    <TableRow key={appointment.id}>
+                      <TableCell className="font-medium">
+                        {appointment.clientName}
+                      </TableCell>
+                      <TableCell>{appointment.serviceId}</TableCell>
+                      <TableCell>
+                        {new Date(appointment.startTime).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            appointment.status === 'confirmed'
+                              ? 'default'
+                              : 'secondary'
+                          }
+                          className={
+                            appointment.status === 'confirmed'
+                              ? 'bg-green-500/20 text-green-700 hover:bg-green-500/30'
+                              : appointment.status === 'pending'
+                              ? 'bg-yellow-500/20 text-yellow-700 hover:bg-yellow-500/30'
+                              : ''
+                          }
+                        >
+                          {appointment.status}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </CardContent>

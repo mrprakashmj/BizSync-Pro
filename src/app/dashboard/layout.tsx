@@ -1,3 +1,4 @@
+'use client';
 import {
   Bell,
   Calendar,
@@ -8,6 +9,8 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -32,13 +35,30 @@ import {
 } from '@/components/ui/sidebar';
 import { NavLink } from '@/components/dashboard/nav-link';
 import { Logo } from '@/components/logo';
-import placeholderImages from '@/lib/placeholder-images.json';
+import { useAuth, useUser } from '@/firebase';
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -87,12 +107,7 @@ export default function DashboardLayout({
                 Support
               </NavLink>
             </SidebarMenuItem>
-            <SidebarMenuItem>
-              <NavLink href="/" tooltip="Log Out">
-                <LogOut />
-                Log Out
-              </NavLink>
-            </SidebarMenuItem>
+            <UserMenu />
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
@@ -106,7 +121,6 @@ export default function DashboardLayout({
             <Bell className="h-5 w-5" />
             <span className="sr-only">Toggle notifications</span>
           </Button>
-          <UserMenu />
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
           {children}
@@ -117,33 +131,39 @@ export default function DashboardLayout({
 }
 
 function UserMenu() {
-  const userAvatar = placeholderImages.placeholderImages.find(
-    (p) => p.id === 'user-avatar'
-  );
+  const { user } = useUser();
+  const auth = useAuth();
+
+  const handleLogout = () => {
+    auth.signOut();
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="secondary" size="icon" className="rounded-full">
           <Avatar className="h-8 w-8">
-            {userAvatar && (
-              <AvatarImage
-                src={userAvatar.imageUrl}
-                alt="User"
-                data-ai-hint={userAvatar.imageHint}
-              />
+            {user?.photoURL ? (
+              <AvatarImage src={user.photoURL} alt="User" />
+            ) : (
+              <AvatarFallback>
+                {user?.email?.charAt(0).toUpperCase()}
+              </AvatarFallback>
             )}
-            <AvatarFallback>U</AvatarFallback>
+            <span className="sr-only">Toggle user menu</span>
           </Avatar>
-          <span className="sr-only">Toggle user menu</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>My Account</DropdownMenuLabel>
+        <DropdownMenuLabel>{user?.email || 'My Account'}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem>Settings</DropdownMenuItem>
         <DropdownMenuItem>Support</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>Logout</DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout}>
+          <LogOut className="mr-2 h-4 w-4" />
+          Logout
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
