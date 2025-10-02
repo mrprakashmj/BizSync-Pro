@@ -64,6 +64,8 @@ export default function AppointmentsPage() {
                         className={
                           appointment.status === 'confirmed'
                             ? 'bg-green-500/20 text-green-700 hover:bg-green-500/30'
+                            : appointment.status === 'pending'
+                            ? 'bg-yellow-500/20 text-yellow-700 hover:bg-yellow-500/30'
                             : ''
                         }
                       >

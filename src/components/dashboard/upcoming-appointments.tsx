@@ -1,3 +1,5 @@
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Card,
@@ -9,10 +11,13 @@ import {
 import { mockAppointments, mockClients } from '@/lib/mock-data';
 
 function getClientAvatar(clientName: string) {
+  if (!clientName) {
+    return 'https://picsum.photos/seed/default-avatar/40/40';
+  }
   const client = mockClients.find((c) => c.name === clientName);
   return client
     ? client.avatarUrl
-    : 'https://picsum.photos/seed/default-avatar/40/40';
+    : `https://picsum.photos/seed/${clientName}/40/40`;
 }
 
 export function UpcomingAppointments() {
@@ -35,12 +40,12 @@ export function UpcomingAppointments() {
                   data-ai-hint="person portrait"
                 />
                 <AvatarFallback>
-                  {appointment.clientName.charAt(0)}
+                  {appointment.clientName ? appointment.clientName.charAt(0) : 'N'}
                 </AvatarFallback>
               </Avatar>
               <div className="ml-4 space-y-1">
                 <p className="text-sm font-medium leading-none">
-                  {appointment.clientName}
+                  {appointment.clientName || 'New Client'}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {appointment.service}
